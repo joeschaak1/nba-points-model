@@ -18,7 +18,8 @@ v2 is a fresh build. The first model (v1) is archived in `v1.0/` and summarized 
 
 - `v1.0/`: archived v1 scripts. Run them from the project root as `python v1.0/<script>.py` so the relative `data/` paths resolve.
 - `data/`: shared inputs and v1 outputs. Treat the existing files as read-only.
-- New v2 scripts go at the project root. New v2 outputs go in `data/v2/` so they never overwrite v1 files.
+- `v2/`: v2 scripts (moved from the project root on 2026-12-18). Run them from the project root as `python v2/<script>.py` so the relative `data/` paths resolve; bare script names in this file (e.g. `shot_model.py`) mean `v2/<name>`. `v2/frozen_20261216/` holds the frozen copies and `v2/results/` the 2026-27 test protocol and logs. New v2 outputs go in `data/v2/` so they never overwrite v1 files.
+- Git: public repo github.com/joeschaak1/nba-points-model. `.gitignore` is an allowlist (only `v1.0/`, `v2/` and the top-level docs); `data/` is never committed.
 
 ## Data sources (reuse from v1)
 
@@ -105,7 +106,7 @@ Final pre-freeze check of `inj2w7` on 2025-26 (2026-12-16; the fourth model look
 
 ## FROZEN (user decision 2026-12-16)
 
-Model and rule are frozen for the 2026-27 test and the live pilot. Do not change them; any change means a new model that needs its own clean test. Frozen copies of the scripts with checksums: `frozen_20261216/` (`shasum -a 256 -c SHA256SUMS` from inside it must pass for the deployed code).
+Model and rule are frozen for the 2026-27 test and the live pilot. Do not change them; any change means a new model that needs its own clean test. Frozen copies of the scripts with checksums: `v2/frozen_20261216/` (`shasum -a 256 -c SHA256SUMS` from inside it must pass for the deployed code).
 - **Model `inj2w7`:** feature steps 1, 2, 4, 4b, 4c (decision-hour injury snapshot: latest report with header time + 15 min <= floor_hour(tip - 60 min)); minutes `x_inj2` (`--wide`); shots `--config x_inj2 --min-recal --min-recal-band`; 4,000 draws; retrain every 7 days on all earlier games (training filter games_prior >= 5, min_ewm_prior >= 10).
 - **Signal:** blend = logistic of (logit Kalshi mid, logit model P(points >= k)), refit at the start of each month on all earlier settled strikes (2025-26 regular season onward).
 - **Orders:** decision at D = floor_hour(tip - 60 min) using the quote at D. Rest one cent inside the spread (YES bid at bid + 0.01, or NO via YES ask at ask - 0.01; at the touch when the spread is 1 cent). Post only when edge after the maker fee >= 0.02. Cancel everything unfilled at floor_hour(tip). No taker orders.
@@ -116,7 +117,7 @@ Model and rule are frozen for the 2026-27 test and the live pilot. Do not change
 
 ## 2026-27 test result (run 2026-12-16 at the user's request; games 2026-10-20 to 2026-12-14)
 
-Protocol `data/v2/test_2027_protocol.md` (written before scoring); data refresh `test_2027.sh` (frozen code unchanged, wrappers widen season lists; backups in `data/v2/archive_pre2027test/`); scoring `test_2027_score.py` -> `data/v2/test_2027_result.log`; bankroll `test_2027_bankroll.py` -> `data/v2/test_2027_bankroll.log`. Kalshi's live candlestick endpoint now returns `*_dollars` / `volume_fp` fields; `kalshi_collect.py` reads both formats (the first 2026-27 download was empty, moved to `_to_delete/kalshi_candles_empty_live/`). All leak checks passed; 2025-26 predictions reproduced exactly.
+Protocol `data/v2/test_2027_protocol.md` (written before scoring); data refresh `v2/test_2027.sh` (frozen code unchanged, wrappers widen season lists; backups in `data/v2/archive_pre2027test/`); scoring `v2/test_2027_score.py` -> `data/v2/test_2027_result.log`; bankroll `v2/test_2027_bankroll.py` -> `data/v2/test_2027_bankroll.log`. Kalshi's live candlestick endpoint now returns `*_dollars` / `volume_fp` fields; `kalshi_collect.py` reads both formats (the first 2026-27 download was empty, moved to `_to_delete/kalshi_candles_empty_live/`). All leak checks passed; 2025-26 predictions reproduced exactly.
 - Market changed: 17,310 strikes, 381 games, 323 players (2025-26: 158); median spread 1 cent (was 4).
 - PRIMARY (blend, t = 0.02, 'through'): 2,196 fills, ROI +0.4% (CI -3.5% to +4.6%) -> by the pre-set wording "consistent with an edge, not conclusive"; in substance the 2025-26 dev result (+6.1%) did not reproduce. YES +4.7%, NO -1.0%; by month +0.9%, +0.5%, -1.0%.
 - Raw model vs mid: log loss 0.5105 vs 0.5046 (+0.0059, CI +0.0030 to +0.0092): the model is now WORSE than the market; blend ties it (+0.0006, CI -0.0007 to +0.0021). Logistic: market 0.81, model 0.21.

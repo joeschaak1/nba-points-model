@@ -5,11 +5,8 @@
 !/README.md
 !/CLAUDE.md
 !/requirements.txt
-!/*.py
-!/*.sh
 !/v1.0/
-!/frozen_20261216/
-!/results/
+!/v2/
 __pycache__/
 *.pyc
 .DS_Store

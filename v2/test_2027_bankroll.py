@@ -1,6 +1,6 @@
 """Bankroll path from $1,000 on opening night 2026-27 under the frozen rule (user request 2026-12-16).
 
-    python test_2027_bankroll.py > data/v2/test_2027_bankroll.log
+    python v2/test_2027_bankroll.py > data/v2/test_2027_bankroll.log
 
 Orders and fills are exactly the primary test's (blend, edge >= 0.02 after fee, 1 cent inside, 'through' fills).
 Sizing, fixed before running:

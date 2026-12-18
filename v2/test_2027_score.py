@@ -1,6 +1,6 @@
 """Score the frozen inj2w7 model and rule on 2026-27 Kalshi strikes (protocol: data/v2/test_2027_protocol.md).
 
-    python test_2027_score.py > data/v2/test_2027_result.log
+    python v2/test_2027_score.py > data/v2/test_2027_result.log
 
 Uses the frozen evaluate_kalshi / evaluate_kalshi_maker code unchanged, except that the season filter in
 match() is widened to 2025-26 + 2026-27 (2025-26 strikes are needed only as the blend's earlier history) and the

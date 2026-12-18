@@ -1,12 +1,13 @@
 #!/bin/zsh
 # 2026-27 clean test, data + predictions (protocol: data/v2/test_2027_protocol.md).
-# Frozen scripts run unchanged; wrappers only extend season lists. Scoring is a separate step (test_2027_score.py).
+# Frozen scripts run unchanged; wrappers only extend season lists. Scoring is a separate step (v2/test_2027_score.py).
 set -e
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."          # project root (data/ paths are relative to it)
 PY=.venv/bin/python
-(cd frozen_20261216 && shasum -a 256 -c SHA256SUMS >/dev/null) && echo "frozen checksums OK"
+export PYTHONPATH=v2              # lets the python -c wrappers import the v2 scripts
+(cd v2/frozen_20261216 && shasum -a 256 -c SHA256SUMS >/dev/null) && echo "frozen checksums OK"
 for f in team_strength minutes_features shot_features extra_features injury_reports_parse injury_features minutes_model shot_model evaluate_kalshi evaluate_kalshi_maker; do
-  cmp -s $f.py frozen_20261216/$f.py || { echo "$f.py differs from frozen copy"; exit 1; }
+  cmp -s v2/$f.py v2/frozen_20261216/$f.py || { echo "$f.py differs from frozen copy"; exit 1; }
 done
 
 A=data/v2/archive_pre2027test; mkdir -p $A
@@ -40,15 +41,15 @@ try:
 except Exception as e:
     print('player core 2027 unavailable, rookies get NaN age:', repr(e)[:200])"
 
-echo "== injury reports"; $PY injury_reports_collect_all.py > data/v2/t27_injury_collect.log 2>&1
-$PY injury_reports_parse.py > data/v2/t27_injury_parse.log 2>&1
-echo "== kalshi"; $PY kalshi_collect.py > data/v2/t27_kalshi_collect.log 2>&1
+echo "== injury reports"; $PY v2/injury_reports_collect_all.py > data/v2/t27_injury_collect.log 2>&1
+$PY v2/injury_reports_parse.py > data/v2/t27_injury_parse.log 2>&1
+echo "== kalshi"; $PY v2/kalshi_collect.py > data/v2/t27_kalshi_collect.log 2>&1
 
 echo "== features"
-$PY team_strength.py > data/v2/t27_team_strength.log 2>&1
-$PY minutes_features.py > data/v2/t27_minutes_features.log 2>&1
-$PY shot_features.py > data/v2/t27_shot_features.log 2>&1
-$PY extra_features.py > data/v2/t27_extra_features.log 2>&1
+$PY v2/team_strength.py > data/v2/t27_team_strength.log 2>&1
+$PY v2/minutes_features.py > data/v2/t27_minutes_features.log 2>&1
+$PY v2/shot_features.py > data/v2/t27_shot_features.log 2>&1
+$PY v2/extra_features.py > data/v2/t27_extra_features.log 2>&1
 $PY -c "
 import sys; import injury_features as m
 m.SEASONS = range(2019, 2028); sys.argv = ['injury_features.py']; m.main()" > data/v2/t27_injury_features.log 2>&1

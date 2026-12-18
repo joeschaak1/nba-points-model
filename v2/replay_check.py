@@ -24,7 +24,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent
+CODE = Path(__file__).resolve().parent          # v2/ (the scripts)
+ROOT = CODE.parent                               # project root (data/)
 OUTCOME = ["minutes", "points", "field_goals_made", "field_goals_attempted", "three_point_field_goals_made",
            "three_point_field_goals_attempted", "free_throws_made", "free_throws_attempted", "offensive_rebounds",
            "defensive_rebounds", "rebounds", "assists", "steals", "blocks", "turnovers", "fouls", "plus_minus",
@@ -83,10 +84,10 @@ def build_sandbox(T, box: Path):
 
 
 def run_scripts(box: Path):
-    env = dict(os.environ, PYTHONPATH=str(ROOT), REPLAY="1")
+    env = dict(os.environ, PYTHONPATH=str(CODE), REPLAY="1")
     for s in SCRIPTS:
         print(f"  running {s} ...", flush=True)
-        p = subprocess.run([sys.executable, str(ROOT / s)], cwd=box, env=env, capture_output=True, text=True)
+        p = subprocess.run([sys.executable, str(CODE / s)], cwd=box, env=env, capture_output=True, text=True)
         (box / f"{s}.log").write_text(p.stdout + p.stderr)
         if p.returncode != 0:
             print(f"  {s} FAILED; last lines:\n" + "\n".join((p.stdout + p.stderr).splitlines()[-15:]))

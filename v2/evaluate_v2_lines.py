@@ -29,7 +29,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "v1.0"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "v1.0"))
 from build_lines_table import normalize_name                                    # noqa: E402
 from evaluate_vs_lines import (logit, logit_fit, logloss_rows, match,             # noqa: E402
                                matching_report, p_over_from_quantiles)
