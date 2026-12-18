@@ -1,0 +1,11 @@
+lightgbm==4.7.0
+numpy==2.5.5
+pandas==3.1.2
+pdfplumber==0.11.11
+polars==1.44.2
+pyarrow==26.0.1
+RapidFuzz==3.14.7
+requests==2.34.2
+scikit-learn==1.9.1
+scipy==1.18.1
+sportsdataverse==0.1.4
